@@ -9,12 +9,32 @@ import {
   MessageCircleQuestion,
 } from 'lucide-react';
 import { ResultCard } from './ResultCard';
+import { RequirementList } from './RequirementList';
+import { ReadinessIndicator } from './ReadinessIndicator';
+import { PriorityQuestions } from './PriorityQuestions';
+import { useAnalysisStore } from '../../features/requirement-analysis/analysisStore';
 
 interface AnalysisWorkspaceProps {
   hasRequest: boolean;
 }
 
 export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
+  const {
+    analysisComplete,
+    requirements,
+    confirmedCount,
+    unclearCount,
+    missingCount,
+    validationResults,
+    invalidCount,
+    gapAnalysisResult,
+    priorityQuestions,
+  } = useAnalysisStore();
+
+  const confirmedRequirements = requirements.filter(r => r.status === 'CONFIRMED');
+  const unclearRequirements = requirements.filter(r => r.status === 'UNCLEAR');
+  const missingRequirements = requirements.filter(r => r.status === 'MISSING');
+
   return (
     <div className="space-y-6">
       {/* Analysis Results Grid */}
@@ -26,8 +46,14 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           description="Requirements explicitly stated by the client."
           emptyStateTitle="No Analysis Yet"
           emptyStateDescription="Submit a project request to identify confirmed requirements."
-          isEmpty={true}
-        />
+          isEmpty={!analysisComplete || confirmedRequirements.length === 0}
+        >
+          <RequirementList 
+            requirements={confirmedRequirements} 
+            validationResults={validationResults}
+            emptyMessage="No confirmed requirements found"
+          />
+        </ResultCard>
 
         {/* Panel 2: Unclear Requirements */}
         <ResultCard
@@ -36,8 +62,14 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           description="Requirements that need further clarification."
           emptyStateTitle="No Analysis Yet"
           emptyStateDescription="Submit a request to identify unclear requirements."
-          isEmpty={true}
-        />
+          isEmpty={!analysisComplete || unclearRequirements.length === 0}
+        >
+          <RequirementList 
+            requirements={unclearRequirements}
+            validationResults={validationResults}
+            emptyMessage="No unclear requirements found"
+          />
+        </ResultCard>
 
         {/* Panel 3: Missing Information */}
         <ResultCard
@@ -46,8 +78,14 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           description="Important project details not yet specified."
           emptyStateTitle="No Analysis Yet"
           emptyStateDescription="Submit a request to identify missing information."
-          isEmpty={true}
-        />
+          isEmpty={!analysisComplete || missingRequirements.length === 0}
+        >
+          <RequirementList 
+            requirements={missingRequirements}
+            validationResults={validationResults}
+            emptyMessage="No missing information - all details provided!"
+          />
+        </ResultCard>
 
         {/* Panel 4: Project Readiness */}
         <ResultCard
@@ -56,16 +94,26 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           description="Overview of how clearly the project is defined."
           emptyStateTitle="No Analysis Yet"
           emptyStateDescription="Submit a request to assess project readiness."
-          isEmpty={true}
-        />
+          isEmpty={!analysisComplete || !gapAnalysisResult}
+        >
+          {gapAnalysisResult && (
+            <ReadinessIndicator
+              readinessScore={gapAnalysisResult.readinessScore}
+              confirmedCount={confirmedCount}
+              unclearCount={unclearCount}
+              missingCount={missingCount}
+              invalidCount={invalidCount}
+            />
+          )}
+        </ResultCard>
 
         {/* Panel 5: Draft Brief */}
         <ResultCard
           icon={FileText}
           title="Draft Brief"
           description="Structured project scope summary based on confirmed information."
-          emptyStateTitle="No Analysis Yet"
-          emptyStateDescription="Submit a request to generate a draft project brief."
+          emptyStateTitle="Coming Soon"
+          emptyStateDescription="Draft brief generation will be available in Module 6."
           isEmpty={true}
         />
 
@@ -74,8 +122,8 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           icon={ClipboardList}
           title="Deliverables Checklist"
           description="Identified deliverables and pending project decisions."
-          emptyStateTitle="No Analysis Yet"
-          emptyStateDescription="Submit a request to identify deliverables."
+          emptyStateTitle="Coming Soon"
+          emptyStateDescription="Deliverables checklist will be available in Module 7."
           isEmpty={true}
         />
 
@@ -86,16 +134,19 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           description="Questions to answer before development begins."
           emptyStateTitle="No Analysis Yet"
           emptyStateDescription="Submit a request to generate priority questions."
-          isEmpty={true}
-        />
+          isEmpty={!analysisComplete || priorityQuestions.length === 0}
+        >
+          <PriorityQuestions questions={priorityQuestions} />
+        </ResultCard>
       </div>
 
-      {/* Information Message */}
-      {hasRequest && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <p className="text-sm text-blue-800">
-            <span className="font-semibold">Request received successfully.</span> The requirement
-            analysis engine will be connected in the next development phase.
+      {/* Success Message after Analysis */}
+      {analysisComplete && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <p className="text-sm text-green-800">
+            <span className="font-semibold">Analysis complete!</span> {requirements.length} requirements extracted, 
+            {' '}{confirmedCount} confirmed, {unclearCount} unclear, {missingCount} missing.
+            {invalidCount > 0 && ` ${invalidCount} requirement(s) have invalid evidence.`}
           </p>
         </div>
       )}

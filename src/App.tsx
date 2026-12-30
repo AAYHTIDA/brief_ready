@@ -6,6 +6,7 @@ import { SavedBriefs } from './pages/SavedBriefs';
 import { About } from './pages/About';
 import { ConfirmationDialog } from './components/common/ConfirmationDialog';
 import { useRequestStore } from './features/request-intake/requestStore';
+import { useAnalysisStore } from './features/requirement-analysis/analysisStore';
 
 type Page = 'dashboard' | 'saved' | 'about';
 
@@ -14,6 +15,7 @@ function App() {
   const [showNewBriefDialog, setShowNewBriefDialog] = useState(false);
   
   const { currentRequest, inputText, createNewBrief } = useRequestStore();
+  const { resetAnalysis } = useAnalysisStore();
 
   const handleNavigate = (page: Page) => {
     setCurrentPage(page);
@@ -26,12 +28,14 @@ function App() {
     } else {
       // No active content, just navigate to dashboard
       createNewBrief();
+      resetAnalysis();
       setCurrentPage('dashboard');
     }
   };
 
   const handleConfirmNewBrief = () => {
     createNewBrief();
+    resetAnalysis();
     setShowNewBriefDialog(false);
     setCurrentPage('dashboard');
   };

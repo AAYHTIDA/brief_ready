@@ -73,6 +73,8 @@ export const useRequestStore = create<RequestStore>((set, get) => ({
       validationErrors: [],
       isSubmitting: false,
     });
+
+    // Note: Analysis will be triggered from Dashboard component
   },
 
   createNewBrief: () => {
