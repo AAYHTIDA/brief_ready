@@ -2,120 +2,80 @@
 
 **From vague requests to clear project briefs.**
 
-BriefReady helps freelancers, small agencies, businesses, and student teams transform informal client requests into structured, evidence-linked project briefs.
+Freelancers and small teams often receive project requests like _"build us a modern website ASAP"_ — with no deadline, no page list, no budget. BriefReady takes that raw message and breaks it down into confirmed requirements, flags what's missing, and generates a structured brief you can actually work from.
 
-## 🎯 Development Status
+No AI APIs. No backend. Everything runs in the browser.
 
-**Phase 1 Complete:** UI & Dashboard + Request Intake & Source Preservation
+---
 
-- ✅ Module 1: Complete UI and Dashboard
-- ✅ Module 2: Request Intake and Original Text Preservation
-- ⏳ Module 3: Requirement Extraction (Coming Next)
+## What it does
 
-## 🚀 Getting Started
+Paste a client request. Click Analyze. You get:
 
-### Prerequisites
+- **Confirmed requirements** — things explicitly stated, with the exact quote from the original message as evidence
+- **Unclear items** — things mentioned but too vague to act on (e.g. "ASAP" with no date)
+- **Missing information** — standard project info that wasn't mentioned at all
+- **Readiness score** — a 0–100% score showing how well-defined the project is
+- **Draft brief** — a structured document built only from confirmed facts
+- **Deliverables checklist** — what's in scope, what's pending, what's blocked
+- **Clarification questions** — grouped by category, with hints, answerable inline
+- **Clarification loop** — answer the questions, hit Regenerate, the brief updates
 
-- Node.js 18+ and npm
+Briefs can be saved locally, exported as Markdown, plain text, or JSON.
 
-### Installation
+---
+
+## How it works
+
+The analysis engine is entirely rule-based — regex patterns, keyword matching, string position checks. No LLM, no paid API, no server.
+
+The core rule: **nothing gets marked as confirmed unless there's a verbatim quote from the original text to back it up.** Ambiguous or missing details are always flagged, never assumed.
+
+---
+
+## Tech stack
+
+- React 18 + TypeScript (strict mode)
+- Vite
+- Tailwind CSS
+- Zustand
+- Vitest
+
+---
+
+## Running locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
+```
 
-# Run tests
+Tests:
+
+```bash
 npm test
+```
 
-# Build for production
+Build:
+
+```bash
 npm run build
 ```
 
-## 🏗️ Project Structure
+---
+
+## Project structure
 
 ```
 src/
-├── components/
-│   ├── layout/           # Navigation, layout components
-│   ├── request/          # Request input components
-│   ├── analysis/         # Analysis result components
-│   └── common/           # Reusable UI components
-├── features/
-│   └── request-intake/   # Request intake business logic
-├── pages/                # Main application pages
-├── utils/                # Utility functions
-└── tests/                # Test files
+├── components/         UI components
+├── features/           Business logic (extraction, validation, gap analysis, brief generation, etc.)
+├── pages/              Dashboard, Saved Briefs, About
+└── tests/              Unit tests
 ```
 
-## 🎨 Design
+---
 
-Inspired by modern SaaS applications with:
-- Deep navy blue and professional blue accents
-- Clean component hierarchy
-- Responsive layouts
-- Polished interactions
+## Team
 
-## ✨ Features (Phase 1)
-
-### Module 1: UI & Dashboard
-- Professional SaaS-style dashboard
-- Responsive navigation
-- Seven analysis result panels (ready for data)
-- Professional empty states
-- Clean component architecture
-
-### Module 2: Request Intake
-- Multi-line text input with validation
-- Character counter with length warnings
-- Example request loading
-- Original text preservation (immutable)
-- Request status tracking
-- Toast notifications
-- Confirmation dialogs
-
-## 🧪 Testing
-
-Run the test suite:
-
-```bash
-npm test
-```
-
-Tests cover:
-- Input validation (empty, whitespace, valid input)
-- Character counting
-- Example request loading
-- Request submission workflow
-- Original text preservation
-- State management
-- Multiline and special character handling
-
-## 🔮 Future Modules
-
-- Module 3: Requirement Extraction & Classification
-- Module 4: Evidence Validation
-- Module 5: Gap Analysis & Readiness Indicator
-- Module 6: Draft Brief Generator
-- Module 7: Deliverables Checklist
-- Module 8: Priority Clarification Questions
-- Module 9: Clarification Loop & Brief Regeneration
-- Module 10: Export, Copy & Local Persistence
-- Module 11: Testing & Edge Case Validation
-- Module 12: Deployment & Final Polish
-
-## 📝 License
-
-Proprietary - BriefReady Development Project
-
-## 🛠️ Tech Stack
-
-- React 18
-- TypeScript
-- Vite
-- Tailwind CSS
-- Zustand (State Management)
-- Lucide React (Icons)
-- Vitest (Testing)
+Adithyaa S Kumar & Aswin Sureshkumar — Team Axiom
