@@ -6,10 +6,51 @@ import { Badge } from '../common/Badge';
 interface RequirementItemProps {
   requirement: Requirement;
   validationStatus?: 'VERIFIED' | 'INVALID' | 'NOT_REQUIRED';
+  compact?: boolean;
 }
 
-export function RequirementItem({ requirement, validationStatus }: RequirementItemProps) {
+export function RequirementItem({ requirement, validationStatus, compact = false }: RequirementItemProps) {
   const [showEvidence, setShowEvidence] = useState(false);
+
+  if (compact) {
+    const bgClass = requirement.status === 'CONFIRMED' ? 'bg-green-50 border-green-200' :
+                    requirement.status === 'UNCLEAR'   ? 'bg-yellow-50 border-yellow-200' :
+                                                         'bg-red-50 border-red-200';
+    const textClass = requirement.status === 'CONFIRMED' ? 'text-green-900' :
+                      requirement.status === 'UNCLEAR'   ? 'text-yellow-900' : 'text-red-900';
+    return (
+      <div className={`rounded-lg border px-3 py-2 ${bgClass}`}>
+        <div className="flex items-start justify-between gap-2">
+          <p className={`text-xs font-medium leading-snug flex-1 ${textClass}`}>
+            {requirement.requirement}
+          </p>
+          <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+            <span className="text-[10px] bg-white/70 border border-current/20 px-1.5 py-0.5 rounded font-medium opacity-70">
+              {requirement.category}
+            </span>
+            {requirement.priority && (
+              <span className="text-[10px] font-semibold opacity-80">{requirement.priority}</span>
+            )}
+            {validationStatus === 'VERIFIED' && (
+              <span className="text-[10px] text-green-700 font-semibold flex items-center gap-0.5">
+                <CheckCircle className="w-2.5 h-2.5" /> Verified
+              </span>
+            )}
+          </div>
+        </div>
+        {requirement.evidence && (
+          <p className="text-[10px] mt-1 opacity-60 italic truncate">
+            "{requirement.evidence.quote}"
+          </p>
+        )}
+        {requirement.clarificationQuestion && (
+          <p className="text-[10px] mt-1 opacity-70">
+            ↳ {requirement.clarificationQuestion}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   const statusIcons = {
     CONFIRMED: <CheckCircle className="w-4 h-4" />,

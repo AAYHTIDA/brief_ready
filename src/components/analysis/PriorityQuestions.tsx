@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageCircleQuestion, AlertCircle } from 'lucide-react';
+import { MessageCircle, AlertCircle } from 'lucide-react';
 import { PriorityQuestion } from '../../features/requirement-analysis/analysisTypes';
 import { Badge } from '../common/Badge';
 
@@ -34,7 +34,7 @@ export function PriorityQuestions({ questions }: PriorityQuestionsProps) {
               {question.priority === 'HIGH' ? (
                 <AlertCircle className="w-5 h-5 text-red-600" />
               ) : (
-                <MessageCircleQuestion className="w-5 h-5 text-blue-600" />
+                <MessageCircle className="w-5 h-5 text-blue-600" />
               )}
             </div>
             

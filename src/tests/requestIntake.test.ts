@@ -12,7 +12,7 @@ describe('Request Intake Store', () => {
     it('should update input text', () => {
       const store = useRequestStore.getState();
       store.setInputText('Test request');
-      expect(store.inputText).toBe('Test request');
+      expect(useRequestStore.getState().inputText).toBe('Test request');
     });
 
     it('should clear validation errors when setting text', () => {
@@ -27,7 +27,7 @@ describe('Request Intake Store', () => {
     it('should load example request', () => {
       const store = useRequestStore.getState();
       store.loadExample();
-      expect(store.inputText).toBe(EXAMPLE_REQUEST);
+      expect(useRequestStore.getState().inputText).toBe(EXAMPLE_REQUEST);
     });
 
     it('should set isExampleLoaded to true', () => {

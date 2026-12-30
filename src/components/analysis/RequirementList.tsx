@@ -7,23 +7,23 @@ interface RequirementListProps {
   requirements: Requirement[];
   validationResults?: Map<string, ValidationResult>;
   emptyMessage?: string;
+  compact?: boolean;
 }
 
 export function RequirementList({ 
   requirements, 
   validationResults,
-  emptyMessage = 'No requirements found' 
+  emptyMessage = 'No requirements found',
+  compact = false,
 }: RequirementListProps) {
   if (requirements.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500 text-sm">
-        {emptyMessage}
-      </div>
+      <div className="text-center py-4 text-gray-400 text-xs">{emptyMessage}</div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className={compact ? 'space-y-1.5' : 'space-y-3'}>
       {requirements.map((requirement) => {
         const validation = validationResults?.get(requirement.id);
         return (
@@ -31,6 +31,7 @@ export function RequirementList({
             key={requirement.id}
             requirement={requirement}
             validationStatus={validation?.status}
+            compact={compact}
           />
         );
       })}

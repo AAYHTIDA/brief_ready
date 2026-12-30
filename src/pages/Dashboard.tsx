@@ -1,11 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardHeader } from '../components/layout/DashboardHeader';
-import { RequestInput } from '../components/request/RequestInput';
-import { OriginalRequestPanel } from '../components/request/OriginalRequestPanel';
-import { AnalysisWorkspace } from '../components/analysis/AnalysisWorkspace';
 import { ToastNotification, ToastType } from '../components/common/Toast';
 import { useRequestStore } from '../features/request-intake/requestStore';
 import { useAnalysisStore } from '../features/requirement-analysis/analysisStore';
+
+// Left column
+import { ClientRequestPanel } from '../components/request/ClientRequestPanel';
+import { ReadinessMiniPanel } from '../components/analysis/ReadinessMiniPanel';
+
+// Middle column
+import { AnalysisResultsPanel } from '../components/analysis/AnalysisResultsPanel';
+
+// Right column
+import { DraftBriefPanel } from '../components/brief/DraftBriefPanel';
+
+// Bottom
+import { ClarificationLoop } from '../components/clarification/ClarificationLoop';
 
 interface Toast {
   id: string;
@@ -29,6 +39,17 @@ export function Dashboard() {
     analyzeRequest,
     isAnalyzing,
     analysisComplete,
+    clarificationResult,
+    loopIterations,
+    loopIterationCount,
+    isRegenerating,
+    readinessPercentage,
+    regenerateBrief,
+    gapAnalysisResult,
+    confirmedCount,
+    unclearCount,
+    missingCount,
+    invalidCount,
   } = useAnalysisStore();
 
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -39,90 +60,84 @@ export function Dashboard() {
   };
 
   const removeToast = (id: string) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
   const handleSubmit = () => {
     submitRequest();
-    
-    // Check if submission was successful (no validation errors)
     const errors = useRequestStore.getState().validationErrors;
     if (errors.length === 0) {
-      addToast('Request submitted successfully!', 'success');
-      
-      // Trigger analysis after successful submission
       const request = useRequestStore.getState().currentRequest;
       if (request) {
-        analyzeRequest(request.originalText);
+        analyzeRequest(request.originalText, request.id);
       }
     }
   };
 
-  const handleClear = () => {
-    clearInput();
-    addToast('Input cleared', 'info');
-  };
+  const handleClear = () => { clearInput(); addToast('Input cleared', 'info'); };
+  const handleLoadExample = () => { loadExample(); addToast('Example loaded', 'info'); };
+  const handleRegenerate = () => { regenerateBrief(); addToast('Brief regenerated!', 'success'); };
 
-  const handleLoadExample = () => {
-    loadExample();
-    addToast('Example request loaded', 'info');
-  };
-
-  // Show analysis complete toast
   useEffect(() => {
     if (analysisComplete && !isAnalyzing) {
-      addToast('Analysis complete! Requirements extracted and validated.', 'success');
+      addToast('Analysis complete!', 'success');
     }
   }, [analysisComplete, isAnalyzing]);
 
   return (
     <>
       <DashboardHeader />
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Request Input Section */}
-        <RequestInput
-          value={inputText}
-          onChange={setInputText}
-          onSubmit={handleSubmit}
-          onClear={handleClear}
-          onLoadExample={handleLoadExample}
-          validationErrors={validationErrors}
-          isExampleLoaded={isExampleLoaded}
-          hasSubmittedRequest={currentRequest !== null}
-        />
 
-        {/* Original Request Display */}
-        {currentRequest && (
-          <OriginalRequestPanel request={currentRequest} />
-        )}
+      <div className="bg-[#f0f4f9] min-h-screen">
+        <div className="max-w-[1400px] mx-auto px-6 py-6 space-y-5">
 
-        {/* Analysis Results */}
-        <div className="pt-4">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Analysis Results</h2>
-            <p className="text-sm text-gray-600">
-              {isAnalyzing 
-                ? 'Analyzing your project request...'
-                : analysisComplete
-                ? 'Your project analysis is complete.'
-                : 'Your project analysis will appear here after submitting a request.'
-              }
-            </p>
-          </div>
-          
-          {isAnalyzing && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-              <div className="flex items-center gap-3">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                <p className="text-sm text-blue-800">
-                  <span className="font-semibold">Analyzing request...</span> Extracting requirements, validating evidence, and calculating project readiness.
-                </p>
-              </div>
+          {/* ── Three-column main layout ── */}
+          <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr_340px] gap-5 items-start">
+
+            {/* ── LEFT: Client Request + Readiness ── */}
+            <div className="flex flex-col gap-5">
+              <ClientRequestPanel
+                value={inputText}
+                onChange={setInputText}
+                onSubmit={handleSubmit}
+                onClear={handleClear}
+                onLoadExample={handleLoadExample}
+                validationErrors={validationErrors}
+                isExampleLoaded={isExampleLoaded}
+                hasSubmittedRequest={currentRequest !== null}
+                currentRequest={currentRequest}
+                isAnalyzing={isAnalyzing}
+              />
+
+              {/* Readiness metric below input */}
+              <ReadinessMiniPanel
+                analysisComplete={analysisComplete}
+                gapAnalysisResult={gapAnalysisResult}
+                confirmedCount={confirmedCount}
+                unclearCount={unclearCount}
+                missingCount={missingCount}
+                invalidCount={invalidCount}
+              />
             </div>
+
+            {/* ── MIDDLE: Analysis Results ── */}
+            <AnalysisResultsPanel />
+
+            {/* ── RIGHT: Draft Brief Preview ── */}
+            <DraftBriefPanel />
+          </div>
+
+          {/* ── Clarification Loop (full width, below 3 cols) ── */}
+          {analysisComplete && clarificationResult && (
+            <ClarificationLoop
+              clarificationResult={clarificationResult}
+              iterationCount={loopIterationCount}
+              iterations={loopIterations}
+              isRegenerating={isRegenerating}
+              currentReadiness={readinessPercentage}
+              onRegenerate={handleRegenerate}
+            />
           )}
-          
-          <AnalysisWorkspace hasRequest={currentRequest !== null} />
         </div>
       </div>
 

@@ -136,7 +136,7 @@ export function extractRequirements(originalText: string): Requirement[] {
 
   // Extract Project Objective (usually in first few sentences)
   const firstSentences = sentences.slice(0, 3).join('. ');
-  for (const pattern of EXTRACTION_PATTERNS[0].patterns) {
+  for (const pattern of (EXTRACTION_PATTERNS[0]?.patterns ?? [])) {
     const matches = firstSentences.matchAll(pattern);
     for (const match of matches) {
       if (match[0]) {

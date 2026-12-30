@@ -6,12 +6,15 @@ import {
   TrendingUp,
   FileText,
   ClipboardList,
-  MessageCircleQuestion,
+  MessageCircle,
 } from 'lucide-react';
 import { ResultCard } from './ResultCard';
 import { RequirementList } from './RequirementList';
 import { ReadinessIndicator } from './ReadinessIndicator';
 import { PriorityQuestions } from './PriorityQuestions';
+import { DraftBriefDisplay } from '../brief/DraftBriefDisplay';
+import { DeliverablesChecklist } from '../deliverables/DeliverablesChecklist';
+import { ClarificationQuestions } from '../clarification/ClarificationQuestions';
 import { useAnalysisStore } from '../../features/requirement-analysis/analysisStore';
 
 interface AnalysisWorkspaceProps {
@@ -29,6 +32,11 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
     invalidCount,
     gapAnalysisResult,
     priorityQuestions,
+    draftBrief,
+    briefWarnings,
+    deliverablesResult,
+    clarificationResult,
+    setClarificationResult,
   } = useAnalysisStore();
 
   const confirmedRequirements = requirements.filter(r => r.status === 'CONFIRMED');
@@ -112,31 +120,47 @@ export function AnalysisWorkspace({ hasRequest }: AnalysisWorkspaceProps) {
           icon={FileText}
           title="Draft Brief"
           description="Structured project scope summary based on confirmed information."
-          emptyStateTitle="Coming Soon"
-          emptyStateDescription="Draft brief generation will be available in Module 6."
-          isEmpty={true}
-        />
+          emptyStateTitle="No Analysis Yet"
+          emptyStateDescription="Submit a request to generate a structured project brief."
+          isEmpty={!analysisComplete || !draftBrief}
+        >
+          {draftBrief && (
+            <DraftBriefDisplay
+              brief={draftBrief}
+              warnings={briefWarnings}
+            />
+          )}
+        </ResultCard>
 
         {/* Panel 6: Deliverables Checklist */}
         <ResultCard
           icon={ClipboardList}
           title="Deliverables Checklist"
           description="Identified deliverables and pending project decisions."
-          emptyStateTitle="Coming Soon"
-          emptyStateDescription="Deliverables checklist will be available in Module 7."
-          isEmpty={true}
-        />
+          emptyStateTitle="No Analysis Yet"
+          emptyStateDescription="Submit a request to generate the deliverables checklist."
+          isEmpty={!analysisComplete || !deliverablesResult}
+        >
+          {deliverablesResult && (
+            <DeliverablesChecklist result={deliverablesResult} />
+          )}
+        </ResultCard>
 
         {/* Panel 7: Priority Questions */}
         <ResultCard
-          icon={MessageCircleQuestion}
+          icon={MessageCircle}
           title="Priority Questions"
-          description="Questions to answer before development begins."
+          description="Answer these to clarify scope before development begins."
           emptyStateTitle="No Analysis Yet"
-          emptyStateDescription="Submit a request to generate priority questions."
-          isEmpty={!analysisComplete || priorityQuestions.length === 0}
+          emptyStateDescription="Submit a request to generate clarification questions."
+          isEmpty={!analysisComplete || !clarificationResult}
         >
-          <PriorityQuestions questions={priorityQuestions} />
+          {clarificationResult && (
+            <ClarificationQuestions
+              result={clarificationResult}
+              onUpdate={setClarificationResult}
+            />
+          )}
         </ResultCard>
       </div>
 
